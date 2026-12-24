@@ -31,7 +31,7 @@ ASMIN 1.x added the aggregate seasonal water/nitrogen scenario engine, dashboard
 - Added dashboard controls for stage inputs, stage output tables, scenario comparison, and sensitivity ranking.
 - Added \`data/example_staged_scenario.json\` and \`data/example_comparison.json\`.
 - Bumped Python and CMake project metadata to 2.0.0.
-- Expanded tests to 19 model/analytics tests, 5 CLI tests, and 8 HTTP integration tests (32 total).
+- Expanded tests to 20 model/analytics tests, 5 CLI tests, and 9 HTTP integration tests (34 total).
 - Updated README, architecture, model assumptions, changelog, CI examples and this progress record.
 
 ## Model boundaries
