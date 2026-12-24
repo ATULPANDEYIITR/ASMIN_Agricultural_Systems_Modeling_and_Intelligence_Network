@@ -192,6 +192,7 @@ def _simulate_aggregate(scenario: FieldScenario) -> dict[str, Any]:
 
 
 def _simulate_staged(scenario: FieldScenario) -> dict[str, Any]:
+    """Run a sequential root-zone bucket with uniform within-stage daily inputs."""
     storage = scenario.initial_available_soil_water_mm
     initial_storage = storage
     demand_total = rain_total = irrigation_total = actual_total = deficit_total = overflow_total = 0.0
@@ -202,15 +203,27 @@ def _simulate_staged(scenario: FieldScenario) -> dict[str, Any]:
         demand = stage.et0_mm * stage.crop_coefficient
         effective_rain = stage.rainfall_mm * stage.rainfall_effectiveness_fraction
         effective_irrigation = stage.irrigation_mm * stage.irrigation_efficiency_fraction
-        available = storage + effective_rain + effective_irrigation
-        actual = min(demand, available)
-        residual = max(0.0, available - actual)
-        overflow = max(0.0, residual - scenario.soil_water_capacity_mm)
-        ending_storage = min(scenario.soil_water_capacity_mm, residual)
-        relative_et = min(1.0, actual / demand)
+        daily_demand = demand / stage.days
+        daily_rain = effective_rain / stage.days
+        daily_irrigation = effective_irrigation / stage.days
+        stage_start_storage = storage
+        stage_actual = stage_overflow = 0.0
+
+        # Stage totals are spread evenly over the entered number of days.
+        # This is a simple daily bucket, not a weather-event or hydraulic model.
+        for _day in range(stage.days):
+            unbounded_available = storage + daily_rain + daily_irrigation
+            overflow = max(0.0, unbounded_available - scenario.soil_water_capacity_mm)
+            accessible_water = min(scenario.soil_water_capacity_mm, unbounded_available)
+            actual_day = min(daily_demand, accessible_water)
+            storage = max(0.0, accessible_water - actual_day)
+            stage_actual += actual_day
+            stage_overflow += overflow
+
+        relative_et = min(1.0, stage_actual / demand)
         stage_yield_factor = max(0.0, 1.0 - stage.ky * (1.0 - relative_et))
         water_yield_factor *= stage_yield_factor
-        deficit = max(0.0, demand - actual)
+        deficit = max(0.0, demand - stage_actual)
 
         stage_results.append({
             "stage": stage.name,
@@ -218,11 +231,10 @@ def _simulate_staged(scenario: FieldScenario) -> dict[str, Any]:
             "potential_crop_et_mm": demand,
             "effective_rainfall_mm": effective_rain,
             "effective_irrigation_mm": effective_irrigation,
-            "soil_water_start_mm": storage,
-            "water_available_mm": available,
-            "actual_crop_et_mm": actual,
-            "soil_water_end_mm": ending_storage,
-            "unretained_water_mm": overflow,
+            "soil_water_start_mm": stage_start_storage,
+            "actual_crop_et_mm": stage_actual,
+            "soil_water_end_mm": storage,
+            "unretained_water_mm": stage_overflow,
             "relative_et": relative_et,
             "ky": stage.ky,
             "stage_yield_response_factor": stage_yield_factor,
@@ -231,10 +243,9 @@ def _simulate_staged(scenario: FieldScenario) -> dict[str, Any]:
         demand_total += demand
         rain_total += effective_rain
         irrigation_total += effective_irrigation
-        actual_total += actual
+        actual_total += stage_actual
         deficit_total += deficit
-        overflow_total += overflow
-        storage = ending_storage
+        overflow_total += stage_overflow
 
     ratio = min(1.0, actual_total / demand_total) if demand_total > 0 else 0.0
     return {
@@ -251,9 +262,8 @@ def _simulate_staged(scenario: FieldScenario) -> dict[str, Any]:
         "stage_results": stage_results,
         "final_soil_water": storage,
         "overflow": overflow_total,
-        "mode": "stage-resolved-bucket",
+        "mode": "stage-resolved-daily-bucket",
     }
-
 
 def simulate(scenario: FieldScenario) -> dict[str, Any]:
     """Run aggregate mode or ordered stage-water-bucket mode."""
