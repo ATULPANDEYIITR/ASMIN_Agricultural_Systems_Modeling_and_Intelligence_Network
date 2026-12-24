@@ -8,3 +8,42 @@
 @media(max-width:860px){.hero{padding:42px 0 30px}.workspace{grid-template-columns:1fr}.input-panel{order:2}.results-column{order:1}.results-topline{padding-bottom:12px}.metric-card{min-height:145px}}
 @media(max-width:560px){.app-shell{padding:0 17px}.topbar{height:68px}.topbar-right{gap:12px}.environment{display:none}.docs-link{font-size:10px}.hero{display:block;padding:34px 0 25px}.hero h1{font-size:36px}.hero-description{font-size:12px}.hero-aside{display:none}.metric-grid{grid-template-columns:1fr;gap:8px}.metric-card{min-height:auto;padding:15px 16px 11px}.metric-value{margin-top:10px}.metric-value strong{font-size:30px}.metric-note{margin:6px 0 10px}.balance-panel{padding:17px 15px}.balance-title small{max-width:190px;line-height:1.4}.balance-score strong{font-size:20px}.detail-grid{grid-template-columns:1fr}.workspace-footer{flex-direction:column}.results-topline h2{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+
+/* ASMIN 2.0 advanced stage editor and analysis surfaces */
+.advanced-section{padding-top:18px}
+.advanced-toggle{padding:12px;border:1px solid #e2e9df;border-radius:9px;background:#f8faf6}
+.toggle-label{display:flex;align-items:center;gap:9px;color:#345042;font-size:11px;font-weight:700;cursor:pointer}
+.toggle-label input{width:15px;height:15px;accent-color:#517c5a}
+.advanced-toggle p{margin:8px 0 0 24px;color:#839087;font-size:9px;line-height:1.55}
+.stage-editor{margin-top:12px}
+.stage-editor[hidden]{display:none}
+.stage-editor-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.stage-editor-heading strong{font:700 11px "Manrope",sans-serif;color:#365044}
+.stage-editor-heading span,.stage-help{color:#869188;font-size:9px;line-height:1.5}
+.stage-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.stage-card{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 9px;padding:11px;border:1px solid #e5ebe3;border-radius:9px;background:#fff}
+.stage-card legend{padding:0 6px;color:#68836a;font:600 9px "DM Mono",monospace;letter-spacing:.05em}
+.stage-field{display:flex;flex-direction:column;gap:4px;color:#67766b;font-size:9px;font-weight:600}
+.stage-field small{display:inline;color:#9ba59b;font:400 8px "DM Mono",monospace}
+.stage-field input{width:100%;height:31px;min-width:0;padding:0 7px;border:1px solid #e3e9e1;border-radius:6px;background:#fbfcfa;color:#263d31;font:500 10px "DM Mono",monospace}
+.stage-field input:focus{outline:2px solid rgba(100,143,94,.28);border-color:#83a27a}
+.stage-help{margin:9px 0 0}
+.advanced-actions{display:flex;justify-content:flex-end;gap:8px;margin:0 0 12px}
+.button-secondary{border:1px solid #dce6d9;background:#eef3ea;color:#45664e}
+.button-secondary:hover{background:#e2ebdd}
+.stage-results-panel,.analysis-panel{margin-top:13px;padding:18px 19px;min-width:0}
+.stage-results-panel[hidden],.analysis-panel[hidden]{display:none}
+.table-scroll{max-width:100%;overflow-x:auto}
+.data-table{width:100%;border-collapse:collapse;min-width:520px;font-size:10px}
+.data-table th{text-align:left;padding:9px 8px;background:#f4f7f1;color:#607466;font:600 9px "DM Mono",monospace;white-space:nowrap}
+.data-table td{padding:10px 8px;border-top:1px solid #edf1eb;color:#53645a;white-space:nowrap}
+.data-table tbody tr:first-child td{border-top:0}
+.data-table td:first-child{font-weight:700;color:#355041}
+.analysis-description{margin:0 0 12px;color:#7d8a80;font-size:10px;line-height:1.55}
+.analysis-warnings{margin-top:12px}
+@media(max-width:560px){
+  .advanced-actions{display:grid;grid-template-columns:1fr 1fr}
+  .advanced-actions .button{padding:0 8px;font-size:9px}
+  .stage-results-panel,.analysis-panel{padding:15px 12px}
+}
