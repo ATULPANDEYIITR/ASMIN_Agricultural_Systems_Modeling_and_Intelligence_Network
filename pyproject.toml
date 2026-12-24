@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "asmin-agricultural-systems"
-version = "1.0.0"
+version = "2.0.0"
 description = "Transparent agricultural field scenario modeling and decision support"
 readme = "README.md"
 requires-python = ">=3.11"
