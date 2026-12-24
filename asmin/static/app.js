@@ -143,8 +143,13 @@
         { label: "Stage", key: "stage" },
         { label: "Days", key: "days" },
         { label: "ET demand (mm)", key: "potential_crop_et_mm", format: v => number(v, 1) },
+        { label: "Effective rain (mm)", key: "effective_rainfall_mm", format: v => number(v, 1) },
+        { label: "Effective irrigation (mm)", key: "effective_irrigation_mm", format: v => number(v, 1) },
+        { label: "Soil water start (mm)", key: "soil_water_start_mm", format: v => number(v, 1) },
         { label: "Actual ET (mm)", key: "actual_crop_et_mm", format: v => number(v, 1) },
         { label: "Soil water end (mm)", key: "soil_water_end_mm", format: v => number(v, 1) },
+        { label: "Water deficit (mm)", key: "water_deficit_mm", format: v => number(v, 1) },
+        { label: "Unretained (mm)", key: "unretained_water_mm", format: v => number(v, 1) },
         { label: "Ky", key: "ky", format: v => number(v, 2) },
         { label: "Yield response", key: "stage_yield_response_factor", format: v => number(v * 100, 1) + "%" }
       ],
