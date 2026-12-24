@@ -175,7 +175,7 @@
     setText("nitrogen-available", "Available " + number(metrics.available_nitrogen_kg_ha, 1) + " kg/ha");
     setText("nitrogen-required", "Required " + number(scenario.crop_n_requirement_kg_ha, 1) + " kg/ha");
     setText("deficit-value", number(metrics.water_deficit_mm, 1) + " mm");
-    setText("surplus-label", metrics.mode === "stage-resolved-bucket" ? "Unretained water" : "Water surplus");
+    setText("surplus-label", metrics.mode === "stage-resolved-daily-bucket" ? "Unretained water" : "Water surplus");
     setText("surplus-value", number(metrics.water_surplus_mm, 1) + " mm");
     setText("rain-value", number(metrics.effective_rainfall_mm, 1) + " mm");
     setText("irrigation-value", number(metrics.effective_irrigation_mm, 1) + " mm");
