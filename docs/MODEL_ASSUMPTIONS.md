@@ -1,101 +1,148 @@
 # Model assumptions and interpretation
 
-## Purpose
+## Purpose and model modes
 
-ASMIN 1.0 is a transparent seasonal scenario calculator. It translates a user-supplied field scenario into resource-sufficiency indicators and an indicative yield index. It is suitable for exploring input sensitivity and checking arithmetic. It has not been calibrated against field observations and must not be treated as a validated prediction or agronomic prescription.
+ASMIN 2.0 is a deterministic scenario-planning tool. It has two water-model modes:
+
+- **Seasonal aggregate:** preserves the ASMIN 1.x calculation for existing scenario files.
+- **Stage-resolved bucket:** processes a sequence of crop-development stages, carries available soil water between stages, and applies user-supplied stage-specific yield-response factors.
+
+Neither mode is a calibrated crop forecast, fertilizer prescription, irrigation recommendation, or substitute for locally reviewed agronomic information.
 
 ## Input conventions
 
-- Water depths are millimetres (mm) over the modeled season.
+- Water depths are millimetres (mm) over the modeled season or stage.
 - Field area is hectares (ha).
-- Yield potential and estimated yield are tonnes per hectare (t/ha).
-- Nitrogen values are kilograms of nitrogen per hectare (kg N/ha).
+- Yield is tonnes per hectare (t/ha).
+- Nitrogen is kilograms of nitrogen per hectare (kg N/ha).
 - Efficiency/recovery values are decimal fractions between 0 and 1.
-- `initial_available_soil_water_mm` is plant-available water at the start of the modeled period. It is not total soil moisture.
-- The user supplies the crop coefficient, potential yield, crop nitrogen requirement, and all other scenario values. ASMIN does not infer them from a crop database.
+- \`initial_available_soil_water_mm\` is plant-available water at the start of the modeled period.
+- The user supplies crop coefficient, potential yield, crop nitrogen requirement, stage Ky values, and all weather/water inputs. ASMIN does not infer these from a crop database.
 
-## Water calculations
+## Seasonal aggregate mode
 
-Seasonal crop water demand:
+When \`crop_stages\` is absent, ASMIN uses these equations.
 
-`crop_water_demand_mm = seasonal_et0_mm × crop_coefficient`
+\`crop_water_demand_mm = seasonal_et0_mm × crop_coefficient\`
 
-Effective rainfall:
+\`effective_rainfall_mm = seasonal_rainfall_mm × rainfall_effectiveness_fraction\`
 
-`effective_rainfall_mm = seasonal_rainfall_mm × rainfall_effectiveness_fraction`
+\`effective_irrigation_mm = applied_irrigation_mm × irrigation_efficiency_fraction\`
 
-Effective irrigation:
+\`total_water_supply_mm = effective_rainfall_mm + effective_irrigation_mm + initial_available_soil_water_mm\`
 
-`effective_irrigation_mm = applied_irrigation_mm × irrigation_efficiency_fraction`
+\`actual_crop_water_use_mm = min(crop_water_demand_mm, total_water_supply_mm)\`
 
-Total modeled water supply:
+\`water_sufficiency = min(1, actual_crop_water_use_mm / crop_water_demand_mm)\`
 
-`total_water_supply_mm = effective_rainfall_mm + effective_irrigation_mm + initial_available_soil_water_mm`
+The legacy aggregate yield relationship is:
 
-Actual crop water use is bounded by demand and the available seasonal supply:
+\`water_yield_factor = water_sufficiency^0.75\`
 
-`actual_crop_water_use_mm = min(crop_water_demand_mm, total_water_supply_mm)`
+This is a deliberately simplified response and is retained for backwards compatibility.
 
-Water sufficiency is capped at 100%:
+## Stage-resolved soil-water bucket
 
-`water_sufficiency = min(1, actual_crop_water_use_mm / crop_water_demand_mm)`
+When \`crop_stages\` is provided, each stage is processed in array order. The stage inputs override the aggregate seasonal ET₀, crop coefficient, rainfall, and irrigation totals for the water calculation.
 
-Water deficit and surplus:
+For stage \(i\):
 
-`water_deficit_mm = max(0, demand - actual_crop_water_use_mm)`
+\`ETm_i = et0_i × Kc_i\`
 
-`water_surplus_mm = max(0, total_water_supply_mm - demand)`
+\`Pe_i = rainfall_i × rainfall_effectiveness_i\`
 
-The initial soil-water input is validated not to exceed the stated soil-water capacity. The current seasonal aggregate does not route daily rainfall through a soil-storage bucket and does not calculate infiltration, runoff, drainage, capillary rise, or timing-dependent water stress. A reported surplus is not proof that the water can be stored or used later.
+\`Ie_i = irrigation_i × irrigation_efficiency_i\`
 
-## Nitrogen calculations
+\`available_i = storage_start_i + Pe_i + Ie_i\`
+
+\`ETa_i = min(ETm_i, available_i)\`
+
+\`residual_i = max(0, available_i - ETa_i)\`
+
+\`storage_end_i = min(soil_water_capacity, residual_i)\`
+
+\`unretained_i = max(0, residual_i - soil_water_capacity)\`
+
+The ending storage of one stage is the starting storage of the next. The model caps storage at the user-supplied available-water capacity. It reports water above that capacity as unretained water; it does not distinguish runoff, deep drainage, or other pathways.
+
+This is a stage-total bucket, not a daily soil-water solver. It does not represent within-stage rainfall timing, infiltration rates, soil hydraulic curves, root growth, maximum allowable depletion, capillary rise, or a FAO-56 daily stress coefficient. Actual stage ET is limited by the water available to the simplified bucket.
+
+## Stage water-yield response
+
+ASMIN accepts a stage-specific, user-supplied \(Ky_i\) and computes:
+
+\`stage_factor_i = max(0, 1 - Ky_i × (1 - ETa_i / ETm_i))\`
+
+The staged water-yield factor is the product of stage factors:
+
+\`water_yield_factor = product(stage_factor_i)\`
+
+This uses the empirical Ky relationship between relative yield reduction and relative evapotranspiration deficit as its stage-level response form. FAO discusses the Ky relationship and its use across crop growth stages; the multiplicative aggregation used by ASMIN is an explicit simplification for scenario analysis, not a claim that ASMIN reproduces FAO CROPWAT or AquaCrop.
+
+Ky values are crop- and stage-specific. The dashboard's starting values are illustrative placeholders. They must be replaced with locally appropriate, documented values before operational interpretation.
+
+References:
+- [FAO, Crop yield response to water, Irrigation and Drainage Paper 66 (2012)](https://www.fao.org/4/i2800e/i2800e.pdf).
+- [FAO, Deficit irrigation practices, stage-specific yield response factors](https://www.fao.org/4/y3655e/y3655e05.htm).
+
+## Nitrogen response
 
 Recovered fertilizer nitrogen:
 
-`recovered_fertilizer_n = fertilizer_n_kg_ha × fertilizer_n_recovery_fraction`
+\`recovered_fertilizer_n = fertilizer_n_kg_ha × fertilizer_n_recovery_fraction\`
 
 Modeled available nitrogen:
 
-`available_n = soil_available_n_kg_ha + recovered_fertilizer_n`
+\`available_n = soil_available_n_kg_ha + recovered_fertilizer_n\`
 
 Nitrogen sufficiency is capped at 100%:
 
-`nitrogen_sufficiency = min(1, available_n / crop_n_requirement_kg_ha)`
+\`nitrogen_sufficiency = min(1, available_n / crop_n_requirement_kg_ha)\`
 
-A positive modeled nitrogen surplus is simply the amount above the supplied crop requirement. The model does not estimate leaching, volatilization, denitrification, mineralization, immobilization, timing, or crop-specific uptake curves.
+The nitrogen yield multiplier is:
 
-## Yield response
+\`nitrogen_yield_factor = nitrogen_sufficiency^0.25\`
 
-The yield index uses an intentionally simple multiplicative heuristic:
+This exponent is a transparent heuristic inherited from the ASMIN aggregate model. The calculation does not estimate mineralization, immobilization, uptake curves, nutrient losses, timing, or interactions between water and nitrogen stress.
 
-`yield_index = water_sufficiency^0.75 × nitrogen_sufficiency^0.25`
+## Overall yield and production
 
-`estimated_yield_t_ha = yield_potential_t_ha × yield_index`
+\`yield_index = min(1, water_yield_factor × nitrogen_yield_factor)\`
 
-`estimated_production_t = estimated_yield_t_ha × area_ha`
+\`estimated_yield_t_ha = yield_potential_t_ha × yield_index\`
 
-The response exponents are transparent design assumptions, not empirically fitted parameters. They are the same in all scenarios and for all crop labels. The model does not represent crop phenology, growth stages, heat stress, light, pests, disease, salinity, soil type, cultivar, management, or interactions beyond this formula.
+\`estimated_production_t = estimated_yield_t_ha × area_ha\`
 
-## Water volumes and productivity
+Water productivity is calculated from estimated production divided by modeled actual crop-water-use volume:
 
-For one hectare, a water depth of one millimetre corresponds to 10 cubic metres:
+\`water_productivity_kg_m3 = estimated_production_t × 1000 / crop_water_use_m3\`
 
-`water_volume_m3 = depth_mm × area_ha × 10`
+These metrics are only as meaningful as the user-supplied potential yield, water inputs, Ky values, nitrogen assumptions, and their units.
 
-Water productivity is calculated as estimated grain/biomass production converted to kilograms divided by modeled actual crop-water-use volume:
+## Scenario comparison
 
-`water_productivity_kg_m3 = estimated_production_t × 1000 / crop_water_use_m3`
+The comparison service accepts 2–12 named scenarios. The first submitted item is the baseline. Results are ranked by indicative yield, and deltas are shown relative to that baseline. Rankings are deterministic and do not represent probabilities or measured field performance.
 
-The measure is only as meaningful as the user-supplied yield potential, water assumptions, and the modeled water-use definition. It should not be compared with published metrics unless their crop, boundary, and water-use definitions match.
+## Sensitivity analysis
 
-## Interpretation rules
+ASMIN runs a deterministic one-at-a-time sensitivity analysis across:
+- seasonal reference ET₀,
+- seasonal rainfall,
+- applied irrigation,
+- available soil nitrogen,
+- fertilizer nitrogen, and
+- yield potential.
 
-1. Use the same units, seasonal window, and measurement basis across scenarios.
-2. Source field inputs and record the source outside this application when an auditable decision is needed.
-3. Test plausible low/base/high input ranges instead of relying on one point estimate.
-4. Treat a 100% sufficiency result as a model cap, not evidence that the field has no stress.
-5. Do not convert ASMIN outputs into fertilizer or irrigation prescriptions without locally validated crop and soil information and qualified agronomic review.
+Each parameter is independently changed by a user-selected fraction (1% to 50%; default 10%). Other inputs remain fixed. Results are ranked by the largest absolute yield change.
 
-## Validation still required
+These perturbations are not probability distributions, confidence intervals, Monte Carlo samples, or estimates of forecast uncertainty. Interactions between parameters are not estimated.
 
-A scientific release would require crop-specific calibration, independent field datasets, error metrics, uncertainty analysis, sensitivity review, regional applicability testing, and reproducible evaluation protocols. None of those empirical validation claims are made in ASMIN 1.0.
+## Interpretation rules and validation boundary
+
+1. Use consistent units, seasonal windows, and measurement boundaries.
+2. Source all crop coefficients, Ky values, potential yield, water inputs, soil capacity, and N assumptions.
+3. Test plausible low/base/high scenarios rather than relying on a single point estimate.
+4. A 100% sufficiency metric is a model cap, not evidence that a field experiences no stress.
+5. Do not turn ASMIN outputs into input prescriptions without local calibration and qualified agronomic review.
+
+A scientific release would require crop-specific calibration, independent field datasets, uncertainty evaluation, sensitivity review, regional applicability testing, and reproducible validation protocols. ASMIN 2.0 does not claim those validations.
