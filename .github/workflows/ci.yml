@@ -49,3 +49,25 @@ jobs:
         run: cmake --build build --config Release --parallel 2
       - name: Run native smoke test
         run: ctest --test-dir build -C Release --output-on-failure
+
+  container:
+    name: Docker image smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --tag asmin:ci .
+      - name: Run container and verify health endpoint
+        shell: bash
+        run: |
+          docker run --detach --name asmin-ci --publish 127.0.0.1:8000:8000 asmin:ci
+          trap 'docker logs asmin-ci || true; docker rm --force asmin-ci || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8000/api/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "ASMIN container did not become healthy." >&2
+          exit 1
