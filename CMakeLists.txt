@@ -1,8 +1,16 @@
 cmake_minimum_required(VERSION 3.20)
+project(ASMIN_Agricultural_Systems_Modeling_and_Intelligence_Network VERSION 1.0.0 LANGUAGES CXX)
 
-project(ASMIN_Agricultural_Systems_Modeling_and_Intelligence_Network)
+add_executable(asmin-native main.cpp)
+target_compile_features(asmin-native PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(asmin-native PRIVATE /W4 /WX)
+else()
+    target_compile_options(asmin-native PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-add_executable(main main.cpp)
+include(CTest)
+if(BUILD_TESTING)
+    add_test(NAME native_scenario_smoke COMMAND asmin-native)
+    set_tests_properties(native_scenario_smoke PROPERTIES PASS_REGULAR_EXPRESSION "Estimated production")
+endif()
