@@ -81,6 +81,17 @@ class ServerTests(unittest.TestCase):
             urlopen(post_json(self.base_url + "/api/compare", {"scenarios": []}), timeout=3)
         self.assertEqual(raised.exception.code, 400)
 
+    def test_request_body_over_limit_returns_413(self):
+        request = Request(
+            self.base_url + "/api/simulate",
+            data=b" " * 65_537,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as raised:
+            urlopen(request, timeout=3)
+        self.assertEqual(raised.exception.code, 413)
+
     def test_unknown_route_returns_404(self):
         with self.assertRaises(HTTPError) as raised:
             urlopen(self.base_url + "/private/file", timeout=3)
