@@ -19,7 +19,7 @@ Provide a transparent agricultural scenario-analysis platform that models season
 - [x] Add stage-resolved and comparison example datasets.
 - [x] Expand unit, CLI, and HTTP integration coverage.
 - [x] Update README, model assumptions, architecture, changelog, version metadata, and CI workflow.
-- [ ] Confirm the new Python 3.11–3.13 test matrix and all 32 tests pass on the final branch head.
+- [ ] Confirm the new Python 3.11–3.13 test matrix and all 34 tests pass on the final branch head.
 - [ ] Confirm Docker build and health endpoint on the final branch head.
 - [ ] Perform browser-level interaction testing in a headless browser; current CI checks JavaScript syntax and API integration, not real visual interaction.
 - [ ] Complete a fresh local clone and README-only verification when network DNS access permits.
