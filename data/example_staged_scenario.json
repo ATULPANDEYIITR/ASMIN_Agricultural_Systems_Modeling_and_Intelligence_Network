@@ -1,0 +1,64 @@
+{
+  "field_name": "North Farm - Stage Model",
+  "crop_name": "Illustrative cereal",
+  "area_ha": 20,
+  "yield_potential_t_ha": 6.5,
+  "seasonal_et0_mm": 620,
+  "crop_coefficient": 1.05,
+  "seasonal_rainfall_mm": 500,
+  "rainfall_effectiveness_fraction": 0.8,
+  "applied_irrigation_mm": 180,
+  "irrigation_efficiency_fraction": 0.85,
+  "initial_available_soil_water_mm": 80,
+  "soil_water_capacity_mm": 140,
+  "soil_available_n_kg_ha": 45,
+  "fertilizer_n_kg_ha": 110,
+  "fertilizer_n_recovery_fraction": 0.5,
+  "crop_n_requirement_kg_ha": 140,
+  "crop_stages": [
+    {
+      "name": "Establishment",
+      "days": 15,
+      "et0_mm": 75,
+      "crop_coefficient": 0.6,
+      "rainfall_mm": 60,
+      "rainfall_effectiveness_fraction": 0.8,
+      "irrigation_mm": 20,
+      "irrigation_efficiency_fraction": 0.85,
+      "ky": 0.2
+    },
+    {
+      "name": "Vegetative",
+      "days": 35,
+      "et0_mm": 155,
+      "crop_coefficient": 1.0,
+      "rainfall_mm": 110,
+      "rainfall_effectiveness_fraction": 0.8,
+      "irrigation_mm": 40,
+      "irrigation_efficiency_fraction": 0.85,
+      "ky": 0.45
+    },
+    {
+      "name": "Flowering",
+      "days": 40,
+      "et0_mm": 250,
+      "crop_coefficient": 1.2,
+      "rainfall_mm": 200,
+      "rainfall_effectiveness_fraction": 0.8,
+      "irrigation_mm": 80,
+      "irrigation_efficiency_fraction": 0.85,
+      "ky": 1.1
+    },
+    {
+      "name": "Ripening",
+      "days": 30,
+      "et0_mm": 140,
+      "crop_coefficient": 1.2,
+      "rainfall_mm": 130,
+      "rainfall_effectiveness_fraction": 0.8,
+      "irrigation_mm": 40,
+      "irrigation_efficiency_fraction": 0.85,
+      "ky": 0.4
+    }
+  ]
+}
