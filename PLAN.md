@@ -36,7 +36,7 @@ Provide a transparent agricultural scenario-analysis platform that models season
 
 ## Scientific and scope boundaries
 
-- The stage model uses user-entered period totals and a bucket that carries available water between stages.
+- The stage model distributes user-entered period totals evenly over stage days and carries available soil water through a daily bucket between stages.
 - The stage yield-response factor uses the FAO Ky relationship as its form; multiplying stage factors is an ASMIN simplification, not a reproduction of CROPWAT or AquaCrop.
 - Ky values and crop parameters must be sourced for the relevant crop, cultivar, soil, region, and stage.
 - Sensitivity analysis is deterministic one-at-a-time perturbation, not Monte Carlo or statistical uncertainty.
