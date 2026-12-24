@@ -65,7 +65,7 @@ For stage \(i\):
 
 The ending storage of one stage is the starting storage of the next. The model caps storage at the user-supplied available-water capacity. It reports water above that capacity as unretained water; it does not distinguish runoff, deep drainage, or other pathways.
 
-This is a stage-total bucket, not a daily soil-water solver. It does not represent within-stage rainfall timing, infiltration rates, soil hydraulic curves, root growth, maximum allowable depletion, capillary rise, or a FAO-56 daily stress coefficient. Actual stage ET is limited by the water available to the simplified bucket.
+The stage inputs are period totals distributed uniformly across the entered stage days. For each day, ASMIN adds the stage's evenly distributed effective rainfall and irrigation to soil storage, caps accessible water at the available-water capacity, applies that day's potential crop ET, and carries the remaining storage to the next day and stage. This daily bucket is driven by uniform stage averages, not observed daily weather. It does not represent storm timing, infiltration rates, soil hydraulic curves, root growth, maximum allowable depletion, capillary rise, or a FAO-56 daily stress coefficient. Actual daily ET is limited by the capped water available to the simplified bucket.
 
 ## Stage water-yield response
 
