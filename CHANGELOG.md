@@ -2,6 +2,27 @@
 
 All notable project changes are recorded here.
 
+## [2.0.0] - 2026-12-24
+
+### Added
+- Optional stage-resolved crop water model with sequential soil-water storage.
+- Stage-specific Ky yield response inputs and per-stage diagnostics.
+- Scenario comparison API/CLI for ranking 2–12 named scenarios.
+- Deterministic one-at-a-time sensitivity analysis across six model inputs.
+- Dashboard stage editor, stage diagnostics, strategy comparison, and sensitivity outputs.
+- Stage-resolved and multi-scenario example JSON files.
+- Expanded model documentation and scientific references for the Ky relationship.
+
+### Changed
+- Python package and native project version updated to 2.0.0.
+- HTTP health endpoint advertises advanced model capabilities.
+- Existing aggregate scenario mode remains available for compatibility.
+
+### Limitations
+- Stage inputs and Ky parameters remain user-supplied and uncalibrated.
+- The staged bucket uses period totals and a multiplicative stage-response approximation; it is not a daily soil-water solver or reproduction of FAO CROPWAT/AquaCrop.
+- Sensitivity analysis is deterministic and is not a probabilistic uncertainty interval.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added
