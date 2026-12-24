@@ -1,4 +1,4 @@
-# ASMIN — Agricultural Systems Modeling and Intelligence Network
+# ASMIN 2.0 — Agricultural Systems Modeling and Intelligence Network
 
 ASMIN is a lightweight agricultural scenario-planning application. It estimates seasonal field water sufficiency, nitrogen sufficiency, indicative crop yield, field production, irrigation volumes, and crop-water productivity from explicit user-supplied inputs.
 
@@ -12,6 +12,9 @@ The repository contains a responsive browser dashboard, a Python command-line ap
 - Recalculate scenario outputs through a JSON HTTP endpoint.
 - Validate structured scenario files and produce table or JSON reports from the CLI.
 - Inspect the water balance, nitrogen sufficiency, indicative yield, total production, water deficit/surplus, irrigation volume, and water productivity.
+- Switch between the original seasonal aggregate calculation and a stage-resolved soil-water bucket with period-specific ET₀, Kc, rainfall, irrigation, and yield-response factors.
+- Compare two to twelve named scenarios and rank their indicative yield outcomes.
+- Run deterministic one-at-a-time sensitivity analysis across six core inputs.
 - Run the same documented seasonal response concept from a native C++17 executable.
 - Use a standard-library-only Python runtime, automated tests, GitHub Actions CI, and a non-root Docker image.
 
@@ -45,7 +48,10 @@ python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
-For an offline or source-only run, skip package installation and prefix each command below with `python main.py` instead of using the installed `asmin` entry point. For example, use `python main.py validate --input data/example_scenario.json`.
+For an offline or source-only run, skip package installation and prefix each command below with `python main.py` instead of using the installed `asmin` entry point. For example, use `python main.py validate --input data/example_scenario.json
+python main.py validate --input data/example_staged_scenario.json
+python main.py compare --input data/example_comparison.json
+python main.py sensitivity --input data/example_staged_scenario.json`.
 
 ### 2. Validate and simulate the example
 
@@ -53,9 +59,13 @@ For an offline or source-only run, skip package installation and prefix each com
 asmin validate --input data/example_scenario.json
 asmin simulate --input data/example_scenario.json
 asmin simulate --input data/example_scenario.json --format json --output output/example-report.json
+asmin validate --input data/example_staged_scenario.json
+asmin simulate --input data/example_staged_scenario.json
+asmin compare --input data/example_comparison.json
+asmin sensitivity --input data/example_staged_scenario.json --perturbation 0.10
 ```
 
-The JSON report contains the original scenario, named model/version metadata, calculated metrics, and interpretive warnings.
+The JSON report contains the original scenario, model/version metadata, calculated metrics, optional stage diagnostics, and interpretation warnings. The stage example is explicitly illustrative; use locally sourced stage values and Ky parameters.
 
 ### 3. Start the dashboard
 
@@ -112,6 +122,24 @@ A scenario is one JSON object. All fields are required and unknown fields are re
 | `crop_n_requirement_kg_ha` | kg N/ha | User-supplied crop nitrogen requirement; must be positive |
 
 The example data is illustrative, not a regional default. Replace it with values that have a defensible source and matching units.
+### Optional stage-resolved model
+
+Add a `crop_stages` array to a scenario to enable the ordered soil-water bucket. Each stage requires:
+
+| Stage field | Unit | Meaning |
+|---|---:|---|
+| `name` | text | Unique development-stage label |
+| `days` | days | Stage duration; all stages together may not exceed 366 days |
+| `et0_mm` | mm | Reference ET total for this stage |
+| `crop_coefficient` | ratio | Stage crop coefficient (Kc) |
+| `rainfall_mm` | mm | Rainfall total during this stage |
+| `rainfall_effectiveness_fraction` | 0–1 | Effective rainfall fraction |
+| `irrigation_mm` | mm | Gross applied irrigation during this stage |
+| `irrigation_efficiency_fraction` | 0–1 | Effective irrigation fraction |
+| `ky` | ratio | User-supplied stage yield-response factor |
+
+When `crop_stages` is present, stage ET₀, Kc, rainfall and irrigation values are authoritative for the staged calculation; the legacy seasonal values remain required for backwards-compatible input contracts but are not used as staged water totals. Stage values are period totals, not daily time series. Up to eight ordered stages are accepted. See [the staged example](data/example_staged_scenario.json) and [model assumptions](docs/MODEL_ASSUMPTIONS.md).
+
 
 ## HTTP API
 
@@ -119,6 +147,8 @@ The local server exposes:
 
 - `GET /api/health` — service status and version.
 - `POST /api/simulate` — accepts one scenario JSON object and returns the simulation report.
+- `POST /api/compare` — accepts `{ "scenarios": [{ "name": "Baseline", "scenario": { ... } }, ...] }` and ranks 2–12 scenarios against the first entry.
+- `POST /api/sensitivity` — accepts `{ "scenario": { ... }, "perturbation_fraction": 0.10 }` and evaluates independent low/high changes to six parameters.
 
 The API accepts `Content-Type: application/json` and limits request bodies to 65,536 bytes. Invalid or incomplete scenarios return an HTTP 400 response with an `error` field. Unsupported routes return 404.
 
@@ -136,7 +166,7 @@ By default, the server binds to loopback (127.0.0.1). For container use, bind to
 
 ## Architecture
 
-- `asmin/engine.py` — immutable input model, validation, deterministic calculations, and result metadata.
+- `asmin/engine.py` — immutable input models, aggregate and stage-resolved calculations, scenario ranking, sensitivity analysis, and result metadata.
 - `asmin/cli.py` — command parsing, scenario loading, table output, JSON export, and server startup.
 - `asmin/server.py` — allow-listed static asset serving, health endpoint, bounded JSON API, and security response headers.
 - `asmin/static/` — accessible responsive dashboard assets.
@@ -190,4 +220,4 @@ No cloud deployment target or production credentials were present in the reposit
 
 ## Project status
 
-ASMIN 1.0 is a functioning scenario-modeling prototype with a browser interface, CLI, native example engine, automated tests, CI, and container packaging. Scientific validation against field observations, crop-specific calibration, daily weather modeling, persistent data storage, user authentication, and production hosting are outside this release.
+ASMIN 2.0 is an advanced scenario-analysis prototype with aggregate and stage-resolved water modelling, scenario comparisons, deterministic sensitivity analysis, a browser dashboard, CLI, HTTP APIs, automated tests, CI, and container packaging. Stage factors and input profiles remain user-supplied and uncalibrated. Daily weather simulation, full crop-growth physiology, empirical crop calibration, persistent field records, user authentication, and production hosting remain outside this release.
