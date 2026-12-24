@@ -21,7 +21,7 @@ ASMIN 1.x added the aggregate seasonal water/nitrogen scenario engine, dashboard
 ## ASMIN 2.0 implementation completed
 
 - Added optional \`CropStage\` inputs with validation for stage labels, positive integer duration, finite/non-negative values, bounded efficiencies, Ky range, unique names, maximum stage count, and maximum season length.
-- Added sequential stage water-balance processing: effective rainfall/irrigation, storage carry-over, soil-water capacity, actual ET, stage deficit, and unretained water.
+- Added a sequential daily soil-water bucket using stage-period totals distributed evenly across entered days: effective rainfall/irrigation, storage carry-over, capacity limits, actual ET, stage deficit, and unretained water.
 - Added a stage-specific Ky yield-response approximation and stage diagnostic results.
 - Preserved the aggregate model for existing scenario JSON files.
 - Added 2–12 scenario comparison with ranking and deltas against the first scenario.
