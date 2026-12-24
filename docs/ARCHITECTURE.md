@@ -29,7 +29,7 @@ There is no database, queue, external API dependency, tracking service, or third
 1. A user enters field, crop, water, and nitrogen parameters in the dashboard or provides a JSON file to the CLI.
 2. The request is checked for required keys, unexpected keys, data types, finite numeric values, non-negative values, positive denominators, bounded efficiency fractions, and the soil-water-capacity constraint.
 3. A validated immutable `FieldScenario` is passed to `simulate()`.
-4. The engine returns model metadata, the echoed input scenario, named metrics, and interpretation warnings.
+4. The engine returns model metadata, the echoed input scenario, named metrics, optional per-stage diagnostics, and interpretation warnings. Analysis APIs return ranked scenario rows or one-at-a-time sensitivity rows.
 5. The browser formats the response; the CLI prints a table or JSON and can write a JSON report to a user-selected path.
 
 The web server does not have a separate calculation implementation. Dashboard and API results come from the Python engine.
@@ -38,6 +38,8 @@ The web server does not have a separate calculation implementation. Dashboard an
 
 - `GET /api/health`: returns `status`, `service`, and `version`.
 - `POST /api/simulate`: accepts one JSON object matching `FieldScenario` and returns the complete simulation report.
+- `POST /api/compare`: accepts 2–12 named scenarios and ranks their outputs against the first submitted baseline.
+- `POST /api/sensitivity`: accepts a scenario and optional perturbation fraction (0.01–0.50) and returns six deterministic low/high input tests.
 - JSON request body limit: 65,536 bytes.
 - Unsupported content types return 415; missing length returns 411; malformed or invalid scenarios return 400; unknown routes return 404.
 
