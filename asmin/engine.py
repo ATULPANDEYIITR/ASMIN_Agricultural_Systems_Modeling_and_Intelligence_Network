@@ -121,7 +121,7 @@ class FieldScenario:
                 raise ValueError("crop_stages may contain at most 8 stages")
             if any(not isinstance(stage, CropStage) for stage in self.crop_stages):
                 raise ValueError("crop_stages must contain CropStage values")
-            names = [stage.name.casefold() for stage in self.crop_stages]
+            names = [stage.name.strip().casefold() for stage in self.crop_stages]
             if len(names) != len(set(names)):
                 raise ValueError("crop-stage names must be unique")
             if sum(stage.days for stage in self.crop_stages) > 366:
@@ -343,6 +343,7 @@ def compare_scenarios(items: Any) -> dict[str, Any]:
         name = item["name"]
         if not isinstance(name, str) or not name.strip():
             raise ValueError("comparison scenario name must be non-empty")
+        name = name.strip()
         if name.casefold() in {existing.casefold() for existing in names}:
             raise ValueError("comparison scenario names must be unique")
         names.append(name)
