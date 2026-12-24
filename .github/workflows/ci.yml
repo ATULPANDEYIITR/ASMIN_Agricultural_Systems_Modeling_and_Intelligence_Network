@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python 3.13
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile Python sources
+        run: python -m compileall -q asmin tests main.py
+      - name: Run unit and integration tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate example scenario
+        run: python main.py validate --input data/example_scenario.json
+      - name: Check CLI version
+        run: python main.py --version
+
+  native:
+    name: C++17 / CMake
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel 2
+      - name: Run native smoke test
+        run: ctest --test-dir build -C Release --output-on-failure
