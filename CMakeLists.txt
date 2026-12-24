@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(ASMIN_Agricultural_Systems_Modeling_and_Intelligence_Network VERSION 1.0.0 LANGUAGES CXX)
+project(ASMIN_Agricultural_Systems_Modeling_and_Intelligence_Network VERSION 2.0.0 LANGUAGES CXX)
 
 add_executable(asmin-native main.cpp)
 target_compile_features(asmin-native PRIVATE cxx_std_17)
