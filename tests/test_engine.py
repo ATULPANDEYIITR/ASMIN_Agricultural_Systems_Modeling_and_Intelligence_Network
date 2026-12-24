@@ -123,7 +123,7 @@ class SimulationTests(unittest.TestCase):
 
     def test_report_explains_aggregate_model(self):
         report = simulate(scenario())
-        self.assertIn("yield_response", report["model"]["water_yield_method"])
+        self.assertIn("aggregate water sufficiency", report["model"]["water_yield_method"])
         self.assertTrue(report["warnings"])
 
 
