@@ -44,6 +44,58 @@
 <label class="field">Fertilizer recovery <span>0–1</span><input id="fertilizer_n_recovery_fraction" type="number" min="0" max="1" step="any" value="0.5" required></label>
 <label class="field">Crop N requirement <span>kg/ha</span><input id="crop_n_requirement_kg_ha" type="number" min="0.01" step="any" value="140" required></label>
 </div></div>
+<div class="form-section advanced-section">
+<div class="advanced-toggle">
+<label class="toggle-label" for="use-stages"><input id="use-stages" type="checkbox"><span>Enable stage-resolved crop model</span></label>
+<p>Model sequential soil-water storage and stage-specific water sensitivity. Stage totals become authoritative for ET₀, rainfall and irrigation when enabled.</p>
+</div>
+<div id="stage-editor" class="stage-editor" hidden>
+<div class="stage-editor-heading"><strong>Crop development profile</strong><span>Illustrative starting values · replace with crop/local data</span></div>
+<div class="stage-grid">
+<fieldset class="stage-card" data-stage-name="Establishment"><legend>01 / Establishment</legend>
+<label class="stage-field">Days<input type="number" data-field="days" min="1" step="1" value="15"></label>
+<label class="stage-field">ET₀ <small>mm</small><input type="number" data-field="et0_mm" min="0.01" step="any" value="75"></label>
+<label class="stage-field">Kc<input type="number" data-field="crop_coefficient" min="0.01" step="any" value="0.6"></label>
+<label class="stage-field">Rain <small>mm</small><input type="number" data-field="rainfall_mm" min="0" step="any" value="60"></label>
+<label class="stage-field">Rain use <small>0–1</small><input type="number" data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
+<label class="stage-field">Irrigation <small>mm</small><input type="number" data-field="irrigation_mm" min="0" step="any" value="20"></label>
+<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
+<label class="stage-field">Ky<input type="number" data-field="ky" min="0" max="3" step="any" value="0.2"></label>
+</fieldset>
+<fieldset class="stage-card" data-stage-name="Vegetative"><legend>02 / Vegetative</legend>
+<label class="stage-field">Days<input type="number" data-field="days" min="1" step="1" value="35"></label>
+<label class="stage-field">ET₀ <small>mm</small><input type="number" data-field="et0_mm" min="0.01" step="any" value="155"></label>
+<label class="stage-field">Kc<input type="number" data-field="crop_coefficient" min="0.01" step="any" value="1"></label>
+<label class="stage-field">Rain <small>mm</small><input type="number" data-field="rainfall_mm" min="0" step="any" value="110"></label>
+<label class="stage-field">Rain use <small>0–1</small><input type="number" data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
+<label class="stage-field">Irrigation <small>mm</small><input type="number" data-field="irrigation_mm" min="0" step="any" value="40"></label>
+<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
+<label class="stage-field">Ky<input type="number" data-field="ky" min="0" max="3" step="any" value="0.45"></label>
+</fieldset>
+<fieldset class="stage-card" data-stage-name="Flowering"><legend>03 / Flowering</legend>
+<label class="stage-field">Days<input type="number" data-field="days" min="1" step="1" value="40"></label>
+<label class="stage-field">ET₀ <small>mm</small><input type="number" data-field="et0_mm" min="0.01" step="any" value="250"></label>
+<label class="stage-field">Kc<input type="number" data-field="crop_coefficient" min="0.01" step="any" value="1.2"></label>
+<label class="stage-field">Rain <small>mm</small><input type="number" data-field="rainfall_mm" min="0" step="any" value="200"></label>
+<label class="stage-field">Rain use <small>0–1</small><input type="number" data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
+<label class="stage-field">Irrigation <small>mm</small><input type="number" data-field="irrigation_mm" min="0" step="any" value="80"></label>
+<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
+<label class="stage-field">Ky<input type="number" data-field="ky" min="0" max="3" step="any" value="1.1"></label>
+</fieldset>
+<fieldset class="stage-card" data-stage-name="Ripening"><legend>04 / Ripening</legend>
+<label class="stage-field">Days<input type="number" data-field="days" min="1" step="1" value="30"></label>
+<label class="stage-field">ET₀ <small>mm</small><input type="number" data-field="et0_mm" min="0.01" step="any" value="140"></label>
+<label class="stage-field">Kc<input type="number" data-field="crop_coefficient" min="0.01" step="any" value="1.2"></label>
+<label class="stage-field">Rain <small>mm</small><input type="number" data-field="rainfall_mm" min="0" step="any" value="130"></label>
+<label class="stage-field">Rain use <small>0–1</small><input type="number" data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
+<label class="stage-field">Irrigation <small>mm</small><input type="number" data-field="irrigation_mm" min="0" step="any" value="40"></label>
+<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
+<label class="stage-field">Ky<input type="number" data-field="ky" min="0" max="3" step="any" value="0.4"></label>
+</fieldset>
+</div>
+<p class="stage-help">Stage ET₀, Kc, rainfall, irrigation and Ky values are period-specific inputs. Total stage duration must not exceed 366 days. Ky values are crop- and stage-specific parameters that require a defensible source.</p>
+</div>
+</div>
 <div id="form-error" class="form-error" role="alert" hidden></div>
 <div class="form-actions"><button class="button button-primary" type="submit"><span>Run scenario</span><span aria-hidden="true">↗</span></button><button class="button button-quiet" id="reset-button" type="button">Reset example</button></div>
 </form>
@@ -51,6 +103,10 @@
 </aside>
 <section class="results-column" aria-label="Scenario results">
 <div class="results-topline"><div><p class="section-kicker">02 / ANALYSE</p><h2>Scenario overview</h2></div><div id="run-status" class="run-status" role="status"><i></i> Ready to model</div></div>
+<div class="advanced-actions">
+<button class="button button-secondary" id="compare-button" type="button">Compare strategies</button>
+<button class="button button-secondary" id="sensitivity-button" type="button">Sensitivity analysis</button>
+</div>
 <div class="metric-grid">
 <article class="metric-card metric-primary"><div class="metric-label">ESTIMATED YIELD <span>↗</span></div><div class="metric-value"><strong id="yield-value">—</strong><small>t/ha</small></div><p class="metric-note">Indicative seasonal output per hectare</p><div class="metric-bottom"><span id="yield-index">Yield index —</span><span class="metric-accent">01</span></div></article>
 <article class="metric-card"><div class="metric-label">TOTAL PRODUCTION <span>◫</span></div><div class="metric-value"><strong id="production-value">—</strong><small>tonnes</small></div><p class="metric-note">Estimated output across the full field</p><div class="metric-bottom"><span id="area-label">Field area —</span><span class="metric-accent">02</span></div></article>
@@ -67,6 +123,16 @@
 <div class="detail-line"><span>Water deficit</span><strong id="deficit-value">— mm</strong></div><div class="detail-line"><span>Water surplus</span><strong id="surplus-value">— mm</strong></div><div class="detail-line"><span>Effective rainfall</span><strong id="rain-value">— mm</strong></div><div class="detail-line"><span>Effective irrigation</span><strong id="irrigation-value">— mm</strong></div><div class="detail-line"><span>Gross irrigation volume</span><strong id="irrigation-volume">— m³</strong></div></article>
 <article class="panel detail-card"><div class="detail-heading"><div><p class="section-kicker">MODEL SIGNALS</p><h3>What to notice</h3></div><span class="detail-symbol">✳</span></div><ul id="warning-list" class="signal-list"><li>Run a scenario to see model signals.</li></ul></article>
 </div>
+<article class="panel stage-results-panel" id="stage-results-panel" hidden>
+<div class="detail-heading"><div><p class="section-kicker">STAGE DIAGNOSTICS</p><h3>Sequential soil-water and yield response</h3></div><span class="detail-symbol">↗</span></div>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>Stage</th><th>Days</th><th>ET demand</th><th>Actual ET</th><th>Soil water end</th><th>Ky</th><th>Yield response</th></tr></thead><tbody id="stage-results-body"></tbody></table></div>
+</article>
+<article class="panel analysis-panel" id="analysis-panel" hidden>
+<div class="detail-heading"><div><p class="section-kicker">ADVANCED ANALYTICS</p><h3 id="analysis-title">Scenario analysis</h3></div><span class="detail-symbol">⌘</span></div>
+<p id="analysis-description" class="analysis-description"></p>
+<div class="table-scroll"><table class="data-table"><thead id="analysis-table-head"></thead><tbody id="analysis-table-body"></tbody></table></div>
+<ul id="analysis-warnings" class="signal-list analysis-warnings"></ul>
+</article>
 <article class="method-note"><span class="method-icon">i</span><div><strong>Interpret results as scenario indicators.</strong><p>ASMIN uses a transparent seasonal water balance and simplified nitrogen response. It does not include daily weather, soil texture, crop stage, pests, nutrient losses, or local calibration. Review <a href="https://github.com/ATULPANDEYIITR/ASMIN_Agricultural_Systems_Modeling_and_Intelligence_Network/blob/main/docs/MODEL_ASSUMPTIONS.md" target="_blank" rel="noreferrer">model assumptions</a> before using results in an operational decision.</p></div></article>
 <footer class="workspace-footer"><span>ASMIN / AGRICULTURAL SYSTEMS MODELING</span><span>DETERMINISTIC MODEL · NO EXTERNAL DATA</span></footer>
 </section>
