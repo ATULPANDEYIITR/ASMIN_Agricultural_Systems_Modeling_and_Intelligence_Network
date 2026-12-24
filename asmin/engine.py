@@ -394,12 +394,14 @@ def _scale_scenario_parameter(
             "seasonal_rainfall_mm": "rainfall_mm",
             "applied_irrigation_mm": "irrigation_mm",
         }.get(parameter)
-        stages = tuple(
-            replace(stage, **{stage_attribute: getattr(stage, stage_attribute) * multiplier})
-            for stage in scenario.crop_stages
-        ) if stage_attribute else scenario.crop_stages
-        updated_value = getattr(scenario, parameter) * multiplier
-        return replace(scenario, **{parameter: updated_value, "crop_stages": stages})
+        if stage_attribute:
+            stages = tuple(
+                replace(stage, **{stage_attribute: getattr(stage, stage_attribute) * multiplier})
+                for stage in scenario.crop_stages
+            )
+            updated_value = sum(getattr(stage, stage_attribute) for stage in stages)
+            return replace(scenario, **{parameter: updated_value, "crop_stages": stages})
+        return replace(scenario, **{parameter: getattr(scenario, parameter) * multiplier})
     return replace(scenario, **{parameter: getattr(scenario, parameter) * multiplier})
 
 
@@ -421,7 +423,16 @@ def sensitivity_analysis(
     baseline = simulate(scenario)["metrics"]["estimated_yield_t_ha"]
     results = []
     for parameter in parameters:
-        centre = getattr(scenario, parameter)
+        stage_attribute = {
+            "seasonal_et0_mm": "et0_mm",
+            "seasonal_rainfall_mm": "rainfall_mm",
+            "applied_irrigation_mm": "irrigation_mm",
+        }.get(parameter)
+        centre = (
+            sum(getattr(stage, stage_attribute) for stage in scenario.crop_stages)
+            if scenario.crop_stages and stage_attribute
+            else getattr(scenario, parameter)
+        )
         low_scenario = _scale_scenario_parameter(scenario, parameter, 1.0 - perturbation_fraction)
         high_scenario = _scale_scenario_parameter(scenario, parameter, 1.0 + perturbation_fraction)
         low_yield = simulate(low_scenario)["metrics"]["estimated_yield_t_ha"]
