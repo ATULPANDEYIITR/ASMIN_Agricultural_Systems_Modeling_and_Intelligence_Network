@@ -1,42 +1,44 @@
-# ASMIN delivery plan
+# ASMIN 2.0 advanced development plan
 
 ## Project purpose
 
-Deliver a reproducible agricultural field scenario tool that makes seasonal water and nitrogen assumptions explicit and displays their indicative impact on yield. Keep the application lightweight, deterministic, dependency-free at runtime, and within the existing repository purpose.
+Provide a transparent agricultural scenario-analysis platform that models seasonal resource balance, stage-ordered soil-water availability, scenario ranking, and deterministic sensitivity. The product remains a decision-support prototype; it does not claim crop-specific forecast accuracy.
 
 ## Definition of done
 
-- [x] Preserve the original state with a pushed backup branch.
-- [x] Define and document the scenario input contract and units.
-- [x] Implement deterministic seasonal water and nitrogen calculations.
-- [x] Validate missing/unknown fields, data types, finite values, bounds, and physical input constraints.
-- [x] Provide a Python CLI with validation, table, JSON, and server commands.
-- [x] Provide a responsive dashboard with accessible form labels, status/errors, and small-screen layout.
-- [x] Provide a JSON health and simulation API with bounded request bodies and security headers.
-- [x] Keep a native C++17 calculator and strict CMake/CTest integration.
-- [x] Add model, CLI, and HTTP integration tests.
-- [x] Add GitHub Actions checks for package installation, Python 3.11–3.13, browser JavaScript syntax, and native C++ build/testing.
-- [x] Add a non-root Docker image and health check configuration.
-- [x] Update README, CHANGELOG, .env.example, .gitignore, architecture, model, and deployment documentation.
-- [x] Verify the Python matrix, package install, unit/integration tests, example validation, CLI version, and JavaScript syntax in GitHub Actions run 51500662353.
-- [x] Verify the C++17 build and native CTest run, including negative-area input rejection, in GitHub Actions run 51500666975.
-- [ ] Verify Docker image build and live container health endpoint. The final container workflow run was queued at the last recorded check.
-- [ ] Complete a fresh local clone/build/test/run from README instructions. The execution environment could not resolve github.com, so a fresh clone was unavailable.
-- [ ] Create the requested backup/release tag. The connected GitHub actions expose no tag or release creation operation; the original state is preserved by the pushed backup branch.
-- [ ] Perform scientific validation against independent field datasets before describing outputs as predictive.
+- [x] Preserve ASMIN 1.x with the \`backup-before-advanced-development\` branch.
+- [x] Retain legacy seasonal aggregate inputs and calculations for compatibility.
+- [x] Add validated crop-stage objects with ET₀, Kc, rainfall, irrigation, Ky, efficiencies, and stage durations.
+- [x] Add sequential soil-water storage with capacity, stage ET, deficit, and unretained-water metrics.
+- [x] Add a stage-specific Ky yield-response approximation with explicit limitations.
+- [x] Add scenario comparison for 2–12 named scenarios with baseline deltas and ranking.
+- [x] Add one-at-a-time sensitivity analysis for six input dimensions.
+- [x] Add \`/api/compare\` and \`/api/sensitivity\`, including request-size and schema validation.
+- [x] Add CLI \`compare\` and \`sensitivity\` commands.
+- [x] Add dashboard stage editor, stage diagnostics, comparison, and sensitivity results.
+- [x] Add stage-resolved and comparison example datasets.
+- [x] Expand unit, CLI, and HTTP integration coverage.
+- [x] Update README, model assumptions, architecture, changelog, version metadata, and CI workflow.
+- [ ] Confirm the new Python 3.11–3.13 test matrix and all 32 tests pass on the final branch head.
+- [ ] Confirm Docker build and health endpoint on the final branch head.
+- [ ] Perform browser-level interaction testing in a headless browser; current CI checks JavaScript syntax and API integration, not real visual interaction.
+- [ ] Complete a fresh local clone and README-only verification when network DNS access permits.
+- [ ] Calibrate and independently validate crop-specific stage/Ky values using appropriate field observations before predictive use.
+- [ ] Create release tags through a GitHub interface that supports tag creation.
 
-## Prioritized milestones
+## Milestones
 
-1. **M1 — Core model:** scenario contract, calculations, validation, CLI, native reference. Complete.
-2. **M2 — User experience:** browser dashboard, API, accessibility, responsive behavior, errors. Complete.
-3. **M3 — Quality controls:** test suite, CMake/CTest, CI, safe container packaging. Core checks complete; final Docker smoke verification pending.
-4. **M4 — Operational documentation:** setup, usage, configuration, architecture, model limits, deployment, progress. Complete.
-5. **M5 — External verification:** clean clone, Docker confirmation, release tagging, and future empirical model validation. Partially blocked/pending.
+1. **M1 — Engine:** aggregate compatibility, stage water bucket, Ky response. Implemented.
+2. **M2 — Analytics:** scenario ranking and deterministic sensitivity. Implemented.
+3. **M3 — Interfaces:** CLI, HTTP APIs, responsive browser editor and diagnostic tables. Implemented; browser interaction verification pending.
+4. **M4 — Quality:** expanded Python/API tests, Python matrix, native build and Docker smoke check. Workflow expanded; final run pending.
+5. **M5 — Scientific and operational validation:** independent crop calibration, browser testing, clean clone, and release tagging. Pending.
 
-## Scope decisions
+## Scientific and scope boundaries
 
-- No paid cloud service or public hosting was introduced.
-- No database, login system, crop recommendation engine, or external agronomic data integration was invented.
-- The model reports scenario indicators only; it does not make fertilizer or irrigation prescriptions.
-- The current connected GitHub write interface did not expose tag or release creation. A backup branch was pushed instead; no release tag is claimed.
-- The repository's built-in server has no authentication or TLS. Deployment guidance requires a trusted reverse proxy before shared/public use.
+- The stage model uses user-entered period totals and a bucket that carries available water between stages.
+- The stage yield-response factor uses the FAO Ky relationship as its form; multiplying stage factors is an ASMIN simplification, not a reproduction of CROPWAT or AquaCrop.
+- Ky values and crop parameters must be sourced for the relevant crop, cultivar, soil, region, and stage.
+- Sensitivity analysis is deterministic one-at-a-time perturbation, not Monte Carlo or statistical uncertainty.
+- The C++ executable remains a native reference for the legacy aggregate calculation. Advanced stage analytics are in the Python engine/API.
+- No paid cloud service, database, external data integration, agronomic prescription, public hosting, authentication service, or visibility change was introduced.
