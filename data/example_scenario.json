@@ -1,0 +1,18 @@
+{
+  "field_name": "North Farm",
+  "crop_name": "Maize",
+  "area_ha": 20,
+  "yield_potential_t_ha": 6.5,
+  "seasonal_et0_mm": 620,
+  "crop_coefficient": 1.05,
+  "seasonal_rainfall_mm": 500,
+  "rainfall_effectiveness_fraction": 0.8,
+  "applied_irrigation_mm": 180,
+  "irrigation_efficiency_fraction": 0.85,
+  "initial_available_soil_water_mm": 80,
+  "soil_water_capacity_mm": 140,
+  "soil_available_n_kg_ha": 45,
+  "fertilizer_n_kg_ha": 110,
+  "fertilizer_n_recovery_fraction": 0.5,
+  "crop_n_requirement_kg_ha": 140
+}
