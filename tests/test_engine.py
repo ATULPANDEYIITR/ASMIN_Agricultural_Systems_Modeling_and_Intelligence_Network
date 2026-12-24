@@ -116,6 +116,18 @@ class SimulationTests(unittest.TestCase):
         self.assertAlmostEqual(report["metrics"]["water_yield_response_factor_pct"], 40)
         self.assertEqual(len(report["stage_results"]), 2)
 
+    def test_stage_bucket_reports_water_above_storage_capacity(self):
+        value = replace(
+            scenario(),
+            initial_available_soil_water_mm=40,
+            soil_water_capacity_mm=100,
+            crop_stages=(CropStage("Wet stage", 10, 10, 1, 200, 1, 0, 1, 0.2),),
+        )
+        metrics = simulate(value)["metrics"]
+        self.assertGreater(metrics["unretained_water_mm"], 0)
+        self.assertAlmostEqual(metrics["water_surplus_mm"], metrics["unretained_water_mm"])
+        self.assertLessEqual(metrics["final_available_soil_water_mm"], 100)
+
     def test_stage_report_discloses_model_approximations(self):
         report = simulate(staged_scenario())
         self.assertIn("stage factors", report["model"]["water_yield_method"])
