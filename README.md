@@ -45,7 +45,7 @@ python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
-For an offline or source-only run, skip package installation and use `python main.py` from the repository root.
+For an offline or source-only run, skip package installation and prefix each command below with `python main.py` instead of using the installed `asmin` entry point. For example, use `python main.py validate --input data/example_scenario.json`.
 
 ### 2. Validate and simulate the example
 
@@ -165,7 +165,7 @@ A container image can be built and run without a paid service:
 
 ```bash
 docker build -t asmin:local .
-docker run --rm -p 8000:8000 asmin:local
+docker run --rm -p 127.0.0.1:8000:8000 asmin:local
 ```
 
 The image runs as a non-root user and includes an HTTP health check. See [deployment notes](docs/DEPLOYMENT.md) for network and reverse-proxy considerations.
