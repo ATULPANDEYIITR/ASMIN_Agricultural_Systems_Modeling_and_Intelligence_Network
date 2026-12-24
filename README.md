@@ -157,7 +157,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-GitHub Actions runs the Python suite, validates the sample scenario, checks the CLI version, builds the C++17 target, and runs its CTest smoke test on pushes to `main` and pull requests.
+GitHub Actions tests Python 3.11, 3.12, and 3.13; installs the package; runs the unit and HTTP integration suite; validates the example; checks CLI and browser JavaScript syntax; builds and tests the C++17 target (including invalid-input rejection); and builds and smoke-tests the Docker image on pushes to `main` and pull requests.
 
 ## Deployment
 
