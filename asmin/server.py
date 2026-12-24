@@ -1,12 +1,19 @@
-"""Dependency-free HTTP server for the browser dashboard and JSON API."""
+"""Dependency-free HTTP server for the ASMIN dashboard and analysis APIs."""
 from __future__ import annotations
+
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
+
 from asmin import __version__
-from asmin.engine import FieldScenario, simulate
+from asmin.engine import (
+    FieldScenario,
+    compare_scenarios,
+    sensitivity_analysis,
+    simulate,
+)
 
 STATIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -23,7 +30,7 @@ class ASMINHTTPServer(ThreadingHTTPServer):
 
 
 class ASMINRequestHandler(BaseHTTPRequestHandler):
-    server_version = "ASMIN/1.0"
+    server_version = "ASMIN/2.0"
     sys_version = ""
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
@@ -34,21 +41,56 @@ class ASMINRequestHandler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-        self.send_header("Content-Security-Policy",
+        self.send_header(
+            "Content-Security-Policy",
             "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; "
-            "img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+            "img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        )
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
-        self._send(status, json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-                   "application/json; charset=utf-8")
+        self._send(
+            status,
+            json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            "application/json; charset=utf-8",
+        )
+
+    def _read_json_body(self) -> Any:
+        if self.headers.get("Transfer-Encoding"):
+            raise ValueError("transfer-encoded request bodies are not supported")
+        if self.headers.get_content_type() != "application/json":
+            raise TypeError("Content-Type must be application/json")
+        raw_length = self.headers.get("Content-Length")
+        if raw_length is None:
+            raise LookupError("Content-Length is required")
+        try:
+            length = int(raw_length)
+        except ValueError as exc:
+            raise ValueError("invalid Content-Length") from exc
+        if length < 0:
+            raise ValueError("invalid Content-Length")
+        if length > MAX_BODY_BYTES:
+            raise OverflowError(f"request body exceeds {MAX_BODY_BYTES} bytes")
+        try:
+            return json.loads(self.rfile.read(length).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"invalid JSON request: {exc}") from exc
 
     def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
         path = urlsplit(self.path).path
         if path == "/api/health":
-            self._send_json(200, {"status": "ok", "service": "ASMIN", "version": __version__})
+            self._send_json(
+                200,
+                {
+                    "status": "ok",
+                    "service": "ASMIN",
+                    "version": __version__,
+                    "model_version": "2.0.0",
+                    "capabilities": ["aggregate", "stage-resolved", "comparison", "sensitivity"],
+                },
+            )
             return
         entry = STATIC_FILES.get(path)
         if entry is None:
@@ -64,34 +106,37 @@ class ASMINRequestHandler(BaseHTTPRequestHandler):
         self._send(200, body, content_type)
 
     def do_POST(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler API
-        if urlsplit(self.path).path != "/api/simulate":
+        path = urlsplit(self.path).path
+        if path not in {"/api/simulate", "/api/compare", "/api/sensitivity"}:
             self._send_json(404, {"error": "resource not found"})
             return
-        if self.headers.get("Transfer-Encoding"):
-            self._send_json(400, {"error": "transfer-encoded request bodies are not supported"})
-            return
-        if self.headers.get_content_type() != "application/json":
-            self._send_json(415, {"error": "Content-Type must be application/json"})
-            return
-        raw_length = self.headers.get("Content-Length")
-        if raw_length is None:
-            self._send_json(411, {"error": "Content-Length is required"})
-            return
         try:
-            length = int(raw_length)
-        except ValueError:
-            self._send_json(400, {"error": "invalid Content-Length"})
+            payload = self._read_json_body()
+            if path == "/api/simulate":
+                report = simulate(FieldScenario.from_mapping(payload))
+            elif path == "/api/compare":
+                if not isinstance(payload, dict) or set(payload) != {"scenarios"}:
+                    raise ValueError("comparison request must contain only a scenarios array")
+                report = compare_scenarios(payload["scenarios"])
+            else:
+                if not isinstance(payload, dict) or not {"scenario"} <= set(payload) <= {
+                    "scenario", "perturbation_fraction"
+                }:
+                    raise ValueError("sensitivity request requires scenario and optional perturbation_fraction")
+                scenario = FieldScenario.from_mapping(payload["scenario"])
+                report = sensitivity_analysis(
+                    scenario, payload.get("perturbation_fraction", 0.10)
+                )
+        except LookupError as exc:
+            self._send_json(411, {"error": str(exc)})
             return
-        if length < 0:
-            self._send_json(400, {"error": "invalid Content-Length"})
+        except OverflowError as exc:
+            self._send_json(413, {"error": str(exc)})
             return
-        if length > MAX_BODY_BYTES:
-            self._send_json(413, {"error": f"request body exceeds {MAX_BODY_BYTES} bytes"})
+        except TypeError as exc:
+            self._send_json(415, {"error": str(exc)})
             return
-        try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-            report = simulate(FieldScenario.from_mapping(payload))
-        except (UnicodeDecodeError, json.JSONDecodeError, ValueError, TypeError) as exc:
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
             self._send_json(400, {"error": str(exc)})
             return
         self._send_json(200, report)
