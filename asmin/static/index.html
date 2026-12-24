@@ -53,44 +53,44 @@
 <div class="stage-editor-heading"><strong>Crop development profile</strong><span>Illustrative starting values · replace with crop/local data</span></div>
 <div class="stage-grid">
 <fieldset class="stage-card" data-stage-name="Establishment"><legend>01 / Establishment</legend>
-<label class="stage-field">Days<input type="number" data-field="days" min="1" step="1" value="15"></label>
-<label class="stage-field">ET₀ <small>mm</small><input type="number" data-field="et0_mm" min="0.01" step="any" value="75"></label>
-<label class="stage-field">Kc<input type="number" data-field="crop_coefficient" min="0.01" step="any" value="0.6"></label>
-<label class="stage-field">Rain <small>mm</small><input type="number" data-field="rainfall_mm" min="0" step="any" value="60"></label>
-<label class="stage-field">Rain use <small>0–1</small><input type="number" data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
-<label class="stage-field">Irrigation <small>mm</small><input type="number" data-field="irrigation_mm" min="0" step="any" value="20"></label>
-<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
-<label class="stage-field">Ky<input type="number" data-field="ky" min="0" max="3" step="any" value="0.2"></label>
+<label class="stage-field">Days<input type="number" required data-field="days" min="1" step="1" value="15"></label>
+<label class="stage-field">ET₀ <small>mm</small><input type="number" required data-field="et0_mm" min="0.01" step="any" value="75"></label>
+<label class="stage-field">Kc<input type="number" required data-field="crop_coefficient" min="0.01" step="any" value="0.6"></label>
+<label class="stage-field">Rain <small>mm</small><input type="number" required data-field="rainfall_mm" min="0" step="any" value="60"></label>
+<label class="stage-field">Rain use <small>0–1</small><input type="number" required data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
+<label class="stage-field">Irrigation <small>mm</small><input type="number" required data-field="irrigation_mm" min="0" step="any" value="20"></label>
+<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" required data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
+<label class="stage-field">Ky<input type="number" required data-field="ky" min="0" max="3" step="any" value="0.2"></label>
 </fieldset>
 <fieldset class="stage-card" data-stage-name="Vegetative"><legend>02 / Vegetative</legend>
-<label class="stage-field">Days<input type="number" data-field="days" min="1" step="1" value="35"></label>
-<label class="stage-field">ET₀ <small>mm</small><input type="number" data-field="et0_mm" min="0.01" step="any" value="155"></label>
-<label class="stage-field">Kc<input type="number" data-field="crop_coefficient" min="0.01" step="any" value="1"></label>
-<label class="stage-field">Rain <small>mm</small><input type="number" data-field="rainfall_mm" min="0" step="any" value="110"></label>
-<label class="stage-field">Rain use <small>0–1</small><input type="number" data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
-<label class="stage-field">Irrigation <small>mm</small><input type="number" data-field="irrigation_mm" min="0" step="any" value="40"></label>
-<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
-<label class="stage-field">Ky<input type="number" data-field="ky" min="0" max="3" step="any" value="0.45"></label>
+<label class="stage-field">Days<input type="number" required data-field="days" min="1" step="1" value="35"></label>
+<label class="stage-field">ET₀ <small>mm</small><input type="number" required data-field="et0_mm" min="0.01" step="any" value="155"></label>
+<label class="stage-field">Kc<input type="number" required data-field="crop_coefficient" min="0.01" step="any" value="1"></label>
+<label class="stage-field">Rain <small>mm</small><input type="number" required data-field="rainfall_mm" min="0" step="any" value="110"></label>
+<label class="stage-field">Rain use <small>0–1</small><input type="number" required data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
+<label class="stage-field">Irrigation <small>mm</small><input type="number" required data-field="irrigation_mm" min="0" step="any" value="40"></label>
+<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" required data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
+<label class="stage-field">Ky<input type="number" required data-field="ky" min="0" max="3" step="any" value="0.45"></label>
 </fieldset>
 <fieldset class="stage-card" data-stage-name="Flowering"><legend>03 / Flowering</legend>
-<label class="stage-field">Days<input type="number" data-field="days" min="1" step="1" value="40"></label>
-<label class="stage-field">ET₀ <small>mm</small><input type="number" data-field="et0_mm" min="0.01" step="any" value="250"></label>
-<label class="stage-field">Kc<input type="number" data-field="crop_coefficient" min="0.01" step="any" value="1.2"></label>
-<label class="stage-field">Rain <small>mm</small><input type="number" data-field="rainfall_mm" min="0" step="any" value="200"></label>
-<label class="stage-field">Rain use <small>0–1</small><input type="number" data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
-<label class="stage-field">Irrigation <small>mm</small><input type="number" data-field="irrigation_mm" min="0" step="any" value="80"></label>
-<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
-<label class="stage-field">Ky<input type="number" data-field="ky" min="0" max="3" step="any" value="1.1"></label>
+<label class="stage-field">Days<input type="number" required data-field="days" min="1" step="1" value="40"></label>
+<label class="stage-field">ET₀ <small>mm</small><input type="number" required data-field="et0_mm" min="0.01" step="any" value="250"></label>
+<label class="stage-field">Kc<input type="number" required data-field="crop_coefficient" min="0.01" step="any" value="1.2"></label>
+<label class="stage-field">Rain <small>mm</small><input type="number" required data-field="rainfall_mm" min="0" step="any" value="200"></label>
+<label class="stage-field">Rain use <small>0–1</small><input type="number" required data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
+<label class="stage-field">Irrigation <small>mm</small><input type="number" required data-field="irrigation_mm" min="0" step="any" value="80"></label>
+<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" required data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
+<label class="stage-field">Ky<input type="number" required data-field="ky" min="0" max="3" step="any" value="1.1"></label>
 </fieldset>
 <fieldset class="stage-card" data-stage-name="Ripening"><legend>04 / Ripening</legend>
-<label class="stage-field">Days<input type="number" data-field="days" min="1" step="1" value="30"></label>
-<label class="stage-field">ET₀ <small>mm</small><input type="number" data-field="et0_mm" min="0.01" step="any" value="140"></label>
-<label class="stage-field">Kc<input type="number" data-field="crop_coefficient" min="0.01" step="any" value="1.2"></label>
-<label class="stage-field">Rain <small>mm</small><input type="number" data-field="rainfall_mm" min="0" step="any" value="130"></label>
-<label class="stage-field">Rain use <small>0–1</small><input type="number" data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
-<label class="stage-field">Irrigation <small>mm</small><input type="number" data-field="irrigation_mm" min="0" step="any" value="40"></label>
-<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
-<label class="stage-field">Ky<input type="number" data-field="ky" min="0" max="3" step="any" value="0.4"></label>
+<label class="stage-field">Days<input type="number" required data-field="days" min="1" step="1" value="30"></label>
+<label class="stage-field">ET₀ <small>mm</small><input type="number" required data-field="et0_mm" min="0.01" step="any" value="140"></label>
+<label class="stage-field">Kc<input type="number" required data-field="crop_coefficient" min="0.01" step="any" value="1.2"></label>
+<label class="stage-field">Rain <small>mm</small><input type="number" required data-field="rainfall_mm" min="0" step="any" value="130"></label>
+<label class="stage-field">Rain use <small>0–1</small><input type="number" required data-field="rainfall_effectiveness_fraction" min="0" max="1" step="any" value="0.8"></label>
+<label class="stage-field">Irrigation <small>mm</small><input type="number" required data-field="irrigation_mm" min="0" step="any" value="40"></label>
+<label class="stage-field">Irr. efficiency <small>0–1</small><input type="number" required data-field="irrigation_efficiency_fraction" min="0" max="1" step="any" value="0.85"></label>
+<label class="stage-field">Ky<input type="number" required data-field="ky" min="0" max="3" step="any" value="0.4"></label>
 </fieldset>
 </div>
 <p class="stage-help">Stage ET₀, Kc, rainfall, irrigation and Ky values are period-specific inputs. Total stage duration must not exceed 366 days. Ky values are crop- and stage-specific parameters that require a defensible source.</p>
