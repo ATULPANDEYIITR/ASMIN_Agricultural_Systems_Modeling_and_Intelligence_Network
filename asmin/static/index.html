@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251f">
+<meta name="description" content="ASMIN agricultural systems scenario modeling dashboard. Explore field-level water, nitrogen, and indicative yield.">
+<title>ASMIN | Agricultural Systems Intelligence</title>
+<link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+<a class="brand" href="/" aria-label="ASMIN home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-copy"><strong>ASMIN</strong><small>AGRICULTURAL SYSTEMS INTELLIGENCE</small></span></a>
+<div class="topbar-right"><span class="environment"><i></i> LOCAL MODEL</span><a class="docs-link" href="https://github.com/ATULPANDEYIITR/ASMIN_Agricultural_Systems_Modeling_and_Intelligence_Network" target="_blank" rel="noreferrer">Documentation <span aria-hidden="true">↗</span></a></div>
+</header>
+<main>
+<section class="hero">
+<div class="hero-copy"><p class="eyebrow"><span class="eyebrow-line"></span> FIELD SCENARIO LAB <span class="eyebrow-dot"></span> MODEL 1.0</p><h1>See the whole field.<br><em>Understand every input.</em></h1><p class="hero-description">Model seasonal water and nitrogen availability, then explore their combined influence on indicative crop yield. One transparent scenario at a time.</p></div>
+<div class="hero-aside"><div class="hero-aside-icon" aria-hidden="true">⌁</div><div><span class="aside-label">DECISION SUPPORT</span><strong>Evidence-led<br>scenario planning</strong></div><p>Every result is traceable to the inputs and assumptions below.</p></div>
+</section>
+<section class="workspace" aria-label="Agricultural scenario workspace">
+<aside class="panel input-panel">
+<div class="panel-heading"><div><p class="section-kicker">01 / CONFIGURE</p><h2>Field parameters</h2></div><span class="step-index">INPUT</span></div>
+<form id="scenario-form" novalidate>
+<div class="form-section"><div class="form-section-heading"><span class="section-icon">◈</span><h3>Field identity</h3></div><div class="field-grid identity-grid">
+<label class="field field-wide">Field name<input id="field_name" type="text" value="North Farm" maxlength="80" required></label>
+<label class="field field-wide">Crop<input id="crop_name" type="text" value="Maize" maxlength="80" required></label>
+<label class="field">Area <span>ha</span><input id="area_ha" type="number" min="0.01" step="any" value="20" required></label>
+<label class="field">Yield potential <span>t/ha</span><input id="yield_potential_t_ha" type="number" min="0.01" step="any" value="6.5" required></label>
+</div></div>
+<div class="form-section"><div class="form-section-heading"><span class="section-icon">⌁</span><h3>Water balance</h3></div><div class="field-grid">
+<label class="field">Seasonal ET₀ <span>mm</span><input id="seasonal_et0_mm" type="number" min="0.01" step="any" value="620" required></label>
+<label class="field">Crop coefficient <span>Kc</span><input id="crop_coefficient" type="number" min="0.01" step="any" value="1.05" required></label>
+<label class="field">Seasonal rainfall <span>mm</span><input id="seasonal_rainfall_mm" type="number" min="0" step="any" value="500" required></label>
+<label class="field">Rainfall effectiveness <span>0–1</span><input id="rainfall_effectiveness_fraction" type="number" min="0" max="1" step="any" value="0.8" required></label>
+<label class="field">Applied irrigation <span>mm</span><input id="applied_irrigation_mm" type="number" min="0" step="any" value="180" required></label>
+<label class="field">Irrigation efficiency <span>0–1</span><input id="irrigation_efficiency_fraction" type="number" min="0" max="1" step="any" value="0.85" required></label>
+<label class="field">Initial available soil water <span>mm</span><input id="initial_available_soil_water_mm" type="number" min="0" step="any" value="80" required></label>
+<label class="field">Soil water capacity <span>mm</span><input id="soil_water_capacity_mm" type="number" min="0.01" step="any" value="140" required></label>
+</div></div>
+<div class="form-section"><div class="form-section-heading"><span class="section-icon">✳</span><h3>Nitrogen balance</h3></div><div class="field-grid">
+<label class="field">Soil available N <span>kg/ha</span><input id="soil_available_n_kg_ha" type="number" min="0" step="any" value="45" required></label>
+<label class="field">Fertilizer N applied <span>kg/ha</span><input id="fertilizer_n_kg_ha" type="number" min="0" step="any" value="110" required></label>
+<label class="field">Fertilizer recovery <span>0–1</span><input id="fertilizer_n_recovery_fraction" type="number" min="0" max="1" step="any" value="0.5" required></label>
+<label class="field">Crop N requirement <span>kg/ha</span><input id="crop_n_requirement_kg_ha" type="number" min="0.01" step="any" value="140" required></label>
+</div></div>
+<div id="form-error" class="form-error" role="alert" hidden></div>
+<div class="form-actions"><button class="button button-primary" type="submit"><span>Run scenario</span><span aria-hidden="true">↗</span></button><button class="button button-quiet" id="reset-button" type="button">Reset example</button></div>
+</form>
+<p class="input-footnote"><span aria-hidden="true">◎</span> Inputs are processed by this ASMIN service. No account or external data connection is required.</p>
+</aside>
+<section class="results-column" aria-label="Scenario results">
+<div class="results-topline"><div><p class="section-kicker">02 / ANALYSE</p><h2>Scenario overview</h2></div><div id="run-status" class="run-status" role="status"><i></i> Ready to model</div></div>
+<div class="metric-grid">
+<article class="metric-card metric-primary"><div class="metric-label">ESTIMATED YIELD <span>↗</span></div><div class="metric-value"><strong id="yield-value">—</strong><small>t/ha</small></div><p class="metric-note">Indicative seasonal output per hectare</p><div class="metric-bottom"><span id="yield-index">Yield index —</span><span class="metric-accent">01</span></div></article>
+<article class="metric-card"><div class="metric-label">TOTAL PRODUCTION <span>◫</span></div><div class="metric-value"><strong id="production-value">—</strong><small>tonnes</small></div><p class="metric-note">Estimated output across the full field</p><div class="metric-bottom"><span id="area-label">Field area —</span><span class="metric-accent">02</span></div></article>
+<article class="metric-card"><div class="metric-label">WATER PRODUCTIVITY <span>⌁</span></div><div class="metric-value"><strong id="productivity-value">—</strong><small>kg/m³</small></div><p class="metric-note">Estimated production per crop water use</p><div class="metric-bottom"><span id="water-use-label">Crop water use —</span><span class="metric-accent">03</span></div></article>
+</div>
+<article class="panel balance-panel"><div class="panel-heading"><div><p class="section-kicker">03 / RESOURCE BALANCE</p><h2>Water & nutrient sufficiency</h2></div><span class="live-tag"><i></i> MODEL OUTPUT</span></div>
+<div class="balance-row"><div class="balance-title"><div class="balance-symbol water-symbol">≈</div><div><strong>Water sufficiency</strong><small>Effective supply against seasonal crop demand</small></div></div><div class="balance-score"><strong id="water-score">—</strong><span>%</span></div></div>
+<div class="progress-track"><div id="water-bar" class="progress-fill water-fill" style="width:0%"></div></div><div class="balance-meta"><span id="water-supply">Supply — mm</span><span id="water-demand">Demand — mm</span></div>
+<div class="balance-row nitrogen-row"><div class="balance-title"><div class="balance-symbol nitrogen-symbol">N</div><div><strong>Nitrogen sufficiency</strong><small>Available nitrogen against stated crop requirement</small></div></div><div class="balance-score"><strong id="nitrogen-score">—</strong><span>%</span></div></div>
+<div class="progress-track"><div id="nitrogen-bar" class="progress-fill nitrogen-fill" style="width:0%"></div></div><div class="balance-meta"><span id="nitrogen-available">Available — kg/ha</span><span id="nitrogen-required">Required — kg/ha</span></div>
+</article>
+<div class="detail-grid">
+<article class="panel detail-card"><div class="detail-heading"><div><p class="section-kicker">WATER ACCOUNT</p><h3>Seasonal balance</h3></div><span class="detail-symbol">⌁</span></div>
+<div class="detail-line"><span>Water deficit</span><strong id="deficit-value">— mm</strong></div><div class="detail-line"><span>Water surplus</span><strong id="surplus-value">— mm</strong></div><div class="detail-line"><span>Effective rainfall</span><strong id="rain-value">— mm</strong></div><div class="detail-line"><span>Effective irrigation</span><strong id="irrigation-value">— mm</strong></div><div class="detail-line"><span>Gross irrigation volume</span><strong id="irrigation-volume">— m³</strong></div></article>
+<article class="panel detail-card"><div class="detail-heading"><div><p class="section-kicker">MODEL SIGNALS</p><h3>What to notice</h3></div><span class="detail-symbol">✳</span></div><ul id="warning-list" class="signal-list"><li>Run a scenario to see model signals.</li></ul></article>
+</div>
+<article class="method-note"><span class="method-icon">i</span><div><strong>Interpret results as scenario indicators.</strong><p>ASMIN uses a transparent seasonal water balance and simplified nitrogen response. It does not include daily weather, soil texture, crop stage, pests, nutrient losses, or local calibration. Review <a href="https://github.com/ATULPANDEYIITR/ASMIN_Agricultural_Systems_Modeling_and_Intelligence_Network/blob/main/docs/MODEL_ASSUMPTIONS.md" target="_blank" rel="noreferrer">model assumptions</a> before using results in an operational decision.</p></div></article>
+<footer class="workspace-footer"><span>ASMIN / AGRICULTURAL SYSTEMS MODELING</span><span>DETERMINISTIC MODEL · NO EXTERNAL DATA</span></footer>
+</section>
+</section>
+</main>
+</div>
+</body>
+</html>
