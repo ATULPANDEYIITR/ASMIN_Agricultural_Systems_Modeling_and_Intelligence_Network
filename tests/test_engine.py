@@ -108,7 +108,7 @@ class SimulationTests(unittest.TestCase):
 
     def test_stage_water_storage_carries_forward_and_respects_timing(self):
         report = simulate(staged_scenario())
-        self.assertEqual(report["metrics"]["mode"], "stage-resolved-bucket")
+        self.assertEqual(report["metrics"]["mode"], "stage-resolved-daily-bucket")
         self.assertAlmostEqual(report["stage_results"][0]["actual_crop_et_mm"], 40)
         self.assertAlmostEqual(report["stage_results"][0]["soil_water_end_mm"], 0)
         self.assertAlmostEqual(report["stage_results"][1]["soil_water_start_mm"], 0)
