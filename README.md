@@ -138,7 +138,7 @@ Add a `crop_stages` array to a scenario to enable the ordered soil-water bucket.
 | `irrigation_efficiency_fraction` | 0–1 | Effective irrigation fraction |
 | `ky` | ratio | User-supplied stage yield-response factor |
 
-When `crop_stages` is present, stage ET₀, Kc, rainfall and irrigation values are authoritative for the staged calculation; the legacy seasonal values remain required for backwards-compatible input contracts but are not used as staged water totals. Stage values are period totals, not daily time series. Up to eight ordered stages are accepted. See [the staged example](data/example_staged_scenario.json) and [model assumptions](docs/MODEL_ASSUMPTIONS.md).
+When `crop_stages` is present, stage ET₀, Kc, rainfall and irrigation values are authoritative for the staged calculation; the legacy seasonal values remain required for backwards-compatible input contracts but are not used as staged water totals. Stage weather and water inputs are period totals distributed uniformly across the entered number of days; they are not observed daily time series. Up to eight ordered stages are accepted. See [the staged example](data/example_staged_scenario.json) and [model assumptions](docs/MODEL_ASSUMPTIONS.md).
 
 
 ## HTTP API
