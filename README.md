@@ -15,7 +15,7 @@ The repository contains a responsive browser dashboard, a Python command-line ap
 - Switch between the original seasonal aggregate calculation and a stage-resolved soil-water bucket with period-specific ET₀, Kc, rainfall, irrigation, and yield-response factors.
 - Compare two to twelve named scenarios and rank their indicative yield outcomes.
 - Run deterministic one-at-a-time sensitivity analysis across six core inputs.
-- Run the same documented seasonal response concept from a native C++17 executable.
+- Run the legacy seasonal aggregate calculation from a native C++17 reference executable. Stage-resolved analysis, comparison, and sensitivity run through the Python engine.
 - Use a standard-library-only Python runtime, automated tests, GitHub Actions CI, and a non-root Docker image.
 
 ## Requirements
@@ -92,7 +92,7 @@ ctest --test-dir build -C Release --output-on-failure
 
 Windows users can run the executable from the generated build directory, for example `build\Release\asmin-native.exe` with a Visual Studio generator.
 
-The native calculator accepts the following overrides; all other values use the documented example defaults:
+The native calculator implements the aggregate reference mode and accepts the following overrides; stage-resolved inputs and analysis commands use the Python engine. All other native values use the documented example defaults:
 
 ```bash
 ./build/asmin-native --area-ha 12 --rainfall-mm 420 --irrigation-mm 150 --soil-n 55 --fertilizer-n 100
